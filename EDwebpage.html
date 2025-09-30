@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vigenère Cipher Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 420px;
+      text-align: center;
+    }
+    textarea, input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    button {
+      background: #007BFF;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    h2 {
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Vigenère Cipher</h2>
+    <textarea id="message" rows="4" placeholder="Enter your text here..."></textarea>
+    <input type="text" id="key" placeholder="Enter key (letters only)" />
+    <button onclick="encrypt()">Encrypt</button>
+    <button onclick="decrypt()">Decrypt</button>
+    <textarea id="result" rows="4" placeholder="Result will appear here..." readonly></textarea>
+  </div>
+
+  <script>
+    function vigenereCipher(text, key, decrypt = false) {
+      key = key.toUpperCase().replace(/[^A-Z]/g, ""); // Keep only letters
+      if (key.length === 0) return text;
+
+      let result = "";
+      let j = 0; // Key index
+
+      for (let i = 0; i < text.length; i++) {
+        let char = text[i];
+        if (/[a-zA-Z]/.test(char)) {
+          let base = char === char.toUpperCase() ? 65 : 97;
+          let keyShift = key.charCodeAt(j % key.length) - 65;
+          if (decrypt) keyShift = -keyShift;
+
+          let newChar = String.fromCharCode(
+            ((char.charCodeAt(0) - base + keyShift + 26) % 26) + base
+          );
+          result += newChar;
+          j++;
+        } else {
+          result += char; // Non-alphabetic stays same
+        }
+      }
+      return result;
+    }
+
+    function encrypt() {
+        let text = document.getElementById("message").value;  // always original input
+        let key = document.getElementById("key").value;
+        if (!key) {
+            alert("Please enter a valid key!");
+            return;
+        }
+        document.getElementById("result").value = vigenereCipher(text, key, false);
+    }
+
+    function decrypt() {
+        let text = document.getElementById("message").value;  // always original input
+        let key = document.getElementById("key").value;
+        if (!key) {
+            alert("Please enter a valid key!");
+            return;
+        }
+        document.getElementById("result").value = vigenereCipher(text, key, true);
+    }
+
+  </script>
+</body>
+</html>
